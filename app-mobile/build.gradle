@@ -198,11 +198,11 @@ android {
     }
 
     // 原生库打进入包时压缩：libnode.so 90MB 不压缩就是 90MB 下载量
-    // 移动端不使用 P2P/迅雷点播，剔除对应 so 减小体积
+    // 迅雷 so 由 thunder 插件携带（capability 里归到 'thunder'），这里只剔除 P2P 点播的 libp2p
     packaging {
         jniLibs {
             useLegacyPackaging true
-            excludes += ['lib/*/libp2p.so', 'lib/*/libxl_thunder_sdk.so', 'lib/*/libxl_stat.so']
+            excludes += ['lib/*/libp2p.so']
         }
     }
 
