@@ -277,6 +277,7 @@ abstract class SealMobileApk extends DefaultTask {
         if (path ==~ /lib\/[^\/]+\/.*quickjs.*\.so/) return 'quickjs'
         if (path ==~ /lib\/[^\/]+\/(libav[^\/]*|libsw[^\/]*|libffmpegJNI|librtmp-jni|libkoreDovi)\.so/) return 'media3'
         if (path ==~ /lib\/[^\/]+\/(libijk[^\/]*|libplayer)\.so/) return 'ijk'
+        if (path ==~ /lib\/[^\/]+\/(libxl_thunder_sdk|libxl_stat)\.so/) return 'thunder'
         if (path == 'assets/koreplay/core.kpg') return 'host'
         if (path.startsWith('assets/')) return 'ui'
         return 'host'
