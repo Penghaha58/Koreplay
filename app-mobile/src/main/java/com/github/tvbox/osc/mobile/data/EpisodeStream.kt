@@ -42,6 +42,16 @@ internal suspend fun resolveEpisodeStream(
     val pageUrl = options.getOrNull(index)?.url ?: fallback
     readingKind(pageUrl)?.let { return EpisodeStream.Reading(it, pageUrl, result) }
     if (pageUrl.startsWith("push://")) return EpisodeStream.Redirect(pageUrl)
+    if (pageUrl.startsWith("tvbox-torrent:") || pageUrl.startsWith("tvbox-oth:")) {
+        val local = resolveWithExtension(pageUrl)
+        if (!local.isNullOrBlank()) {
+            val resolved = MobilePlayResolver.Result(local, parseHeaders(result), true, from = "thunder")
+            val live = result.optBoolean("isLive") || result.optBoolean("live") ||
+                LivePlaybackPolicy.isLiveUrl(resolved.url)
+            return EpisodeStream.Ready(result, pageUrl, resolved, emptyList(), index, live)
+        }
+        return EpisodeStream.Failure("磁力/ed2k 播放失败：未找到可用的迅雷插件")
+    }
     val resolved = MobilePlayResolver.resolve(
         result, sourceKey, flag, pageUrl, parseHeaders(result),
         allowInteractiveChallenge = allowInteractiveChallenge,
@@ -91,4 +101,11 @@ private fun parseHeaders(json: JSONObject): Map<String, String> {
     val format = json.optString("format").trim()
     if (format.isNotEmpty()) headers["TVBox-Format"] = format
     return headers
+}
+
+/** 迅雷插件等扩展登记的 PlayUrlResolver：把 tvbox-torrent:/tvbox-oth: 换成可播的本地 http 地址 */
+private suspend fun resolveWithExtension(url: String): String? {
+    val resolver = com.github.tvbox.osc.mobile.extension.MobileExtensions.registry
+        .feature(com.github.tvbox.osc.mobile.extension.PlayUrlResolver::class.java) ?: return null
+    return runCatching { resolver.resolve(url) }.getOrNull()
 }
