@@ -204,6 +204,15 @@ fun interface PlaybackListener {
 }
 
 /** TMDB 影片没有关联站源时，优先在这个站源里搜索播放 */
+/**
+ * 播放地址扩展：磁力/ed2k/迅雷链接这类宿主不认识的地址，由扩展把它变成可播的 http 地址。
+ * 通过 [ExtensionRegistry.registerFeature] 登记，界面插件在解析播放地址前查一次。
+ * 返回 null 表示不处理，交回原流程。
+ */
+fun interface PlayUrlResolver {
+    suspend fun resolve(url: String): String?
+}
+
 class PlaySourcePreference(val sourceKey: String, val sourceName: String)
 
 /**
