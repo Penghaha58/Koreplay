@@ -139,7 +139,7 @@ public class Thunder {
                                 if (currentTask <= 0) {
                                     continue;
                                 }
-                                int count = 30;
+                                int count = 150;
                                 outerLoop:
                                 while (true) {
                                     count--;
@@ -158,7 +158,7 @@ public class Thunder {
                                                         TorrentFileInfo[] mSubFileInfo = torrentInfo.mSubFileInfo;
                                                         if (mSubFileInfo != null) {
                                                             for (TorrentFileInfo sub : mSubFileInfo) {
-                                                                if (isMedia(sub.mFileName) && sub.mFileSize > 1048576L * 30) {
+                                                                if (isMedia(sub.mFileName) && sub.mFileSize > 1048576L * 5) {
                                                                     sub.torrentPath = cache.getAbsolutePath();
                                                                     playList.add(sub.mFileName + "$tvbox-torrent:" + torrentFileInfoArrayList.size());
                                                                     torrentFileInfoArrayList.add(sub);
@@ -375,7 +375,7 @@ public class Thunder {
 
     public static boolean isSupportUrl(String url) {
 //        return isMagnet(url) || isThunder(url) || isEd2k(url) || isFtp(url);
-        return isMagnet(url) || isThunder(url) || isTorrent(url);
+        return isMagnet(url) || isThunder(url) || isTorrent(url) || isEd2k(url);
     }
 
     private static boolean isMagnet(String url) {
