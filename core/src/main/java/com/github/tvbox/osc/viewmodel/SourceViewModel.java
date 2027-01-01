@@ -1059,7 +1059,7 @@ public class SourceViewModel extends ViewModel {
 
     private void postDetailResponse(String text, SourceBean source, String id, boolean xmlFormat) {
         AbsXml data = xmlFormat ? xml(null, text, source.getKey()) : json(null, text, source.getKey());
-        if (!hasPlayableDetail(data) && source.isPush() && containsHttpPushUrl(id)) {
+        if (!hasPlayableDetail(data) && source.isPush() && containsPushUrl(id)) {
             data = createPushDetail(id, PUSH_FALLBACK);
             // 用外层 key 过滤过期回包，实际播放源由 Video.sourceKey 携带。
             data.sourceKey = source.getKey();
@@ -1096,6 +1096,14 @@ public class SourceViewModel extends ViewModel {
 
     private boolean containsHttpPushUrl(String text) {
         return text != null && java.util.regex.Pattern.compile("(?i)https?://[^\\s<>\"，。；！]+")
+                .matcher(text).find();
+    }
+
+    /** 推送内容里是否含磁力/ed2k/迅雷这类需要迅雷内核的地址 */
+    private boolean containsPushUrl(String text) {
+        if (text == null) return false;
+        if (containsHttpPushUrl(text)) return true;
+        return java.util.regex.Pattern.compile("(?i)(magnet:|ed2k:|thunder://)")
                 .matcher(text).find();
     }
 
@@ -1653,7 +1661,8 @@ public class SourceViewModel extends ViewModel {
                     .matcher(address);
             if (link.find()) {
                 address = link.group();
-            } else if (!address.matches("(?i)^(rtsp|rtmp|file|content)://.*")) {
+            } else if (!address.matches("(?i)^(rtsp|rtmp|file|content)://.*")
+                    && !address.matches("(?i)^(magnet:|ed2k:|thunder://).*")) {
                 continue;
             }
             urlInfo.beanList.add(new Movie.Video.UrlBean.UrlInfo.InfoBean(name, address));
@@ -2025,12 +2034,21 @@ public class SourceViewModel extends ViewModel {
             }
         }
         } catch (Exception e) {
-            if (!containsHttpPushUrl(url)) throw e;
+            if (!containsPushUrl(url)) throw e;
         }
-        if (!hasPlayableDetail(data) && containsHttpPushUrl(url)) return createPushDetail(url, PUSH_FALLBACK);
+        if (!hasPlayableDetail(data) && containsPushUrl(url)) return createPushDetail(url, PUSH_FALLBACK);
         return data;
     }
     public void checkThunder(AbsXml data, int index) {
+        try {
+            checkThunderInner(data, index);
+        } catch (Throwable error) {
+            LOG.i("checkThunder failed: " + error.getMessage());
+            if (index == 0) detailResult.postValue(data);
+        }
+    }
+
+    private void checkThunderInner(AbsXml data, int index) {
         boolean thunderParse = false;
         if (data.movie != null && data.movie.videoList != null && data.movie.videoList.size() == 1) {
             Movie.Video video = data.movie.videoList.get(0);
